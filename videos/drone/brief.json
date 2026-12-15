@@ -1,0 +1,14 @@
+{
+  "ask": "if you build a drone, don't forget the gyroscope",
+  "subject": "how a quadcopter stays level",
+  "hero": "a small quadcopter: frame, four brushless motors, props, flight controller with a gyroscope",
+  "how": "four motors spin in opposite pairs so their twists cancel; the gyroscope senses every tilt hundreds of times a second and the flight controller speeds up the low side's motors to level it again",
+  "reveals": [
+    "inside each motor the magnets spin around fixed copper coils",
+    "diagonal props spin the same way, so the twisting forces cancel",
+    "without the gyroscope one gust flips it, because nothing notices the tilt"
+  ],
+  "set": "garden",
+  "characters": [],
+  "length": "65 to 75 seconds"
+}

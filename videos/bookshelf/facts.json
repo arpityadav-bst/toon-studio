@@ -1,0 +1,11 @@
+{
+  "claims": [
+    { "text": "Cedar is a good outdoor wood because it naturally resists rot and decay.", "source": "https://www.woodcraft.com/blogs/wood/wood-vs-wild-an-outdoor-project-survival-guide/", "checked": "2026-12-14" },
+    { "text": "Driving a screw pushes wood fibres outward; a pilot hole removes material ahead of the screw so less outward pressure builds up, which prevents splitting.", "source": "https://popularwoodworking.com/techniques/q-a-why-predrill-screw-holes-2 ; https://www.bobvila.com/articles/pilot-holes", "checked": "2026-12-14" },
+    { "text": "Splitting is most likely near the ends and edges of a board.", "source": "https://www.bobvila.com/articles/pilot-holes", "checked": "2026-12-14" },
+    { "text": "Outdoor projects should use exterior-rated screws (stainless or coated deck screws) so they do not rust.", "source": "https://www.woodcraft.com/blogs/wood/wood-vs-wild-an-outdoor-project-survival-guide/", "checked": "2026-12-14" },
+    { "text": "Exposed end grain is where water gets into outdoor wood first, so seal the cut ends.", "source": "https://www.woodcraft.com/blogs/wood/wood-vs-wild-an-outdoor-project-survival-guide/", "checked": "2026-12-14" },
+    { "text": "A rectangular frame is square when its two diagonals measure the same.", "source": "standard carpentry check (equal diagonals of a parallelogram mean right angles)", "checked": "2026-12-14" },
+    { "text": "A tall shelf can tip over, so fix it to a wall or fence.", "source": "general safety advice, stated as advice, not as a statistic", "checked": "2026-12-14" }
+  ]
+}

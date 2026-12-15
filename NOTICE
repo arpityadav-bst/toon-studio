@@ -1,0 +1,24 @@
+toon-studio
+Copyright (c) 2026 Arpit Yadav. Released under the MIT License (see LICENSE).
+
+This project uses or adapts the following third-party work.
+
+Adapted code
+- src/kit/post/ink.ts and ink-shaders.ts: adapted from mromidev/claude-animated-shorts
+  (templates/bridge/ink.ts), MIT License, Copyright (c) 2026 Mr omi.
+
+Bundled files
+- public/fonts/nunito-*.woff: Nunito by Vernon Adams, Cyreal and Jacques Le Bailly. SIL Open Font License 1.1
+  (public/fonts/OFL-Nunito.txt).
+- public/fonts/baloo-2-*.woff: Baloo 2 by Ek Type. SIL Open Font License 1.1 (public/fonts/OFL-Baloo2.txt).
+
+Installed through npm (not bundled; each keeps its own licence)
+- Remotion (remotion, @remotion/*): Remotion License. Free for individuals, non-profits and companies with up
+  to 3 employees; others need a Company License. https://www.remotion.dev/license
+- three.js: MIT. @react-three/fiber, @react-three/postprocessing: MIT. postprocessing: Zlib.
+- React: MIT.
+- HeadTTS (@met4citizen/headtts): MIT. Uses the CMU Pronouncing Dictionary (BSD-style licence).
+- Transformers.js (@huggingface/transformers): Apache-2.0. ONNX Runtime: MIT.
+
+Downloaded on first use (not bundled)
+- Kokoro-82M (onnx-community/Kokoro-82M-v1.0-ONNX-timestamped) model and voices: Apache-2.0.

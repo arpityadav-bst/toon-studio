@@ -1,0 +1,23 @@
+{
+  "title": "Why every drone needs a gyroscope",
+  "voice": "am_michael",
+  "speed": 1.16,
+  "lines": [
+    "If you build a drone, there is one tiny part you cannot skip.",
+    "It all starts as a simple X.",
+    "Four arms, and a brushless motor on each one.",
+    "Inside each motor, a ring of magnets spins around fixed copper coils.",
+    "The speed controller switches the coils on in turn, so the magnets keep getting pulled around.",
+    "Then the propellers go on.",
+    "Two spin clockwise. Two spin the other way.",
+    "Their twisting forces cancel out, so the drone does not spin like a top.",
+    "In the middle sits the flight controller, a tiny computer.",
+    "And on it, this little chip: the gyroscope.",
+    "It feels every tilt and twist, thousands of times a second.",
+    "Now a gust hits, and the drone starts to tip.",
+    "The gyroscope catches it, and the flight controller speeds up the motors on the low side.",
+    "Level again, in a fraction of a second.",
+    "Without a gyroscope, nothing notices the tilt, and the drone flips.",
+    "That tiny chip is what keeps a drone steady in the air."
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "claims": [
+    { "text": "A quadcopter has four arms in an X with a brushless motor at the end of each.", "source": "https://en.wikipedia.org/wiki/Quadcopter", "checked": "2026-12-14" },
+    { "text": "In an outrunner brushless motor the outer bell carries permanent magnets and spins around fixed copper stator coils.", "source": "https://en.wikipedia.org/wiki/Brushless_DC_electric_motor", "checked": "2026-12-14" },
+    { "text": "The electronic speed controller switches current through the coils in sequence (three phases) so the magnets keep being pulled around.", "source": "https://en.wikipedia.org/wiki/Electronic_speed_control", "checked": "2026-12-14" },
+    { "text": "Two propellers spin clockwise and two counter-clockwise (diagonal pairs), so their torques cancel and the drone does not yaw.", "source": "https://en.wikipedia.org/wiki/Quadcopter", "checked": "2026-12-14" },
+    { "text": "The flight controller is a small computer in the middle of the drone; it carries the gyroscope (part of the IMU).", "source": "https://en.wikipedia.org/wiki/Inertial_measurement_unit", "checked": "2026-12-14" },
+    { "text": "The gyroscope measures rotation rate around three axes (roll, pitch, yaw), sampled thousands of times a second on flight controllers.", "source": "https://betaflight.com/docs/wiki/guides/current/PID-Tuning-Guide", "checked": "2026-12-14" },
+    { "text": "When the drone tilts, the flight controller raises the speed of the motors on the low side to level it.", "source": "https://en.wikipedia.org/wiki/Quadcopter", "checked": "2026-12-14" },
+    { "text": "Without gyro feedback a multirotor cannot stay level and tips over.", "source": "https://en.wikipedia.org/wiki/Quadcopter", "checked": "2026-12-14" }
+  ]
+}

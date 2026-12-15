@@ -1,0 +1,14 @@
+{
+  "ask": "how you make a bookshelf in the garden",
+  "subject": "building a small outdoor bookshelf from cedar boards",
+  "hero": "the bookshelf: two tall side boards and four shelves",
+  "how": "cut boards to length, drill a pilot hole before every screw so the wood does not split, screw the shelves between the sides, check it is square, seal the cut ends, stand it up and fix it to the fence",
+  "reveals": [
+    "a screw splits wood because it pushes the fibres apart, worst near the end of a board",
+    "a small pilot hole clears a path, so the screw pulls tight without cracking",
+    "if both diagonals measure the same, the frame is square"
+  ],
+  "set": "garden",
+  "characters": ["one blocky builder (the maker)"],
+  "length": "60 to 75 seconds"
+}

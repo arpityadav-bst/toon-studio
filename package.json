@@ -1,0 +1,35 @@
+{
+  "name": "toon-studio",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Claude Code skill: 'how it works' 3D explainer Shorts in an illustrated toon look, from any topic (Remotion + three.js)",
+  "license": "MIT",
+  "scripts": {
+    "studio": "node tools/sync.mjs && remotion studio src/entry.tsx",
+    "typecheck": "node tools/sync.mjs && tsc",
+    "checks": "node checks/check.mjs --kit"
+  },
+  "dependencies": {
+    "@met4citizen/headtts": "1.4.0",
+    "@react-three/fiber": "8.18.0",
+    "@react-three/postprocessing": "2.16.6",
+    "@remotion/bundler": "4.0.545",
+    "@remotion/cli": "4.0.545",
+    "@remotion/renderer": "4.0.545",
+    "@remotion/three": "4.0.545",
+    "postprocessing": "6.36.4",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "remotion": "4.0.545",
+    "three": "0.170.0"
+  },
+  "devDependencies": {
+    "@types/react": "18.3.12",
+    "@types/three": "0.170.0",
+    "typescript": "5.6.3"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

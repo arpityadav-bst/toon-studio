@@ -1,0 +1,17 @@
+{
+  "about": "The one look spec. Every layer reads from here (LOOK-01). Measured from the reference reel; see docs/LOOK.md.",
+  "ink": { "color": "#2a1d16", "strength": 0.95, "widthNear": 2.6, "widthFar": 1.5, "distNear": 0.35, "distFar": 9, "creaseScale": 0.7, "farOpacity": 0.7, "fadeNear": 25, "fadeFar": 70 },
+  "shading": { "mode": "band", "shadow": 0.6, "edge": 0.42, "softness": 0.22, "rough": 0.82 },
+  "light": { "ambient": 0.55, "hemiSky": "#dcecff", "hemiGround": "#8a7a5a", "hemi": 1.1, "sun": 2.4, "sunColor": "#fff4e0", "sunDir": [1.3, 4.6, 1.6], "shadowRadius": 4 },
+  "sky": "#bcdcf2",
+  "haze": { "color": "#cfe3f0", "near": 7, "far": 60 },
+  "palette": {
+    "wood": "#c98a4b", "woodDark": "#9a6232", "ply": "#d9a566", "grass": "#86b85a", "lawnPlate": "#a5ad6e",
+    "stone": "#b9ab98", "metal": "#9aa0a8", "steel": "#c7ccd2", "red": "#d6402f", "blue": "#3a8fe0",
+    "orange": "#ef5a3c", "yellow": "#f2c230", "copper": "#c8773a", "pcb": "#1f2a24", "black": "#2b2b2e",
+    "white": "#f4efe2", "skin": "#f1c7a0", "shirt": "#3f7fc7", "pants": "#3b4a63", "water": "#5aa9d6", "waterDeep": "#2f6f9e"
+  },
+  "captions": { "font": "Nunito", "size": 66, "weight": 900, "stroke": 7, "color": "#ffffff", "strokeColor": "#2a1d16", "y": 0.66, "maxWidth": 0.86 },
+  "pacing": { "wpsMin": 2.2, "wpsMax": 3.1, "maxGapSec": 1.8 },
+  "camera": { "fov": 38, "maxDegPerSec": 30, "lift": 0.07 }
+}

@@ -1,0 +1,14 @@
+node_modules/
+public/v/
+src/videos.gen.ts
+videos/*/out/
+videos/*/cache/
+videos/*/cost.csv
+videos/*/audio/*.wav
+*.log
+videos/*/plates/
+.env*
+PLAN.md
+QUESTIONS.md
+research/
+videos/kettle/
