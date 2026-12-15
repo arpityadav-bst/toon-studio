@@ -4,6 +4,8 @@ import { useCurrentFrame } from "remotion";
 import { Part, box, cyl } from "../../src/kit/toon";
 import { endGrainTex, woodTex } from "../../src/kit/paint";
 import { pop, ramp, ease } from "../../src/kit/timeline";
+import { arcMove, inFrame, liftMove, popIn, type Pose } from "../../src/kit/motion";
+import { lit } from "../../src/kit/explain";
 import { TABLE_Y } from "../../src/kit/sets/garden";
 import { Book, Bracket, Pot } from "./tools";
 import { E, FPS, STACK_X } from "./story";
@@ -15,7 +17,7 @@ import { E, FPS, STACK_X } from "./story";
  */
 export const W_IN = 0.6, T = 0.025, D = 0.25, H = 1.2, UNCUT = 0.68;
 export const SHELF_Y = [0, 1, 2, 3].map((k) => T / 2 + (k * (H - T)) / 3);
-type P = { p: THREE.Vector3; q: THREE.Quaternion };
+type P = Pose;
 const q = (x: number, y: number, z: number, order: THREE.EulerOrder = "XYZ") => new THREE.Quaternion().setFromEuler(new THREE.Euler(x, y, z, order));
 const v = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 
@@ -45,34 +47,26 @@ const dropY = (f: number, start: number) => {
   const bounce = f > start + 8 ? Math.abs(Math.sin((f - start - 8) * 0.5)) * 0.018 * Math.max(0, 1 - (f - start - 8) / 12) : 0;
   return 0.4 * (1 - t) * (1 - t) + bounce;
 };
-/** Assembly: lift straight up, turn and travel, set down. u = travel and turn, lift = height above the path. */
-const assemble = (a: number) => ({ u: ease(Math.min(1, Math.max(0, (a - 0.25) / 0.5))), lift: ease(Math.min(1, a / 0.25, (1 - a) / 0.25)) });
-
-const world = (frame: P, local: P): P => ({ p: local.p.clone().applyQuaternion(frame.q).add(frame.p), q: frame.q.clone().multiply(local.q) });
 
 /** The shelf's own pose at frame f: on the table, then standing up along an arc, then at the fence. */
 export function shelfFrame(f: number): P {
   if (f < E.introEnd) return STAND;
-  const t = ease(ramp(f, E.stand, E.stand + 30));
-  const p = LIE.p.clone().lerp(STAND.p, t);
-  p.y += Math.sin(Math.PI * t) * 0.55;
-  p.z += Math.sin(Math.PI * t) * 0.2; // swing out in front, then back onto the fence
-  return { p, q: LIE.q.clone().slerp(STAND.q, ease(Math.min(1, t / 0.8))) };
+  // up and out in front along an arc, then back onto the fence, already upright before it lands
+  return arcMove(LIE, STAND, ease(ramp(f, E.stand, E.stand + 30)), [0, 0.68, 0.26], 0.8); // high enough to clear the bench
 }
 
 const Board: React.FC<{ b: (typeof BOARDS)[number]; f: number; k: number }> = ({ b, f, k }) => {
   const intro = f < E.introEnd;
   const start = E.boardsIn + ARRIVE[b.id] * 4;
-  const drop = intro ? 0 : dropY(f, start);
+  // the stacked shelves do not bounce: the next one lands while the one below would still be settling
+  const raw = intro ? 0 : dropY(f, start);
+  const drop = raw === null ? null : b.id.startsWith("side") ? raw : f < start ? null : 0.4 * (1 - ramp(f, start, start + 8)) ** 2;
   if (drop === null) return null;
   const fixAt = b.fix();
   const a = intro ? 1 : ramp(f, fixAt, fixAt + 20);
-  const { u, lift } = assemble(a);
   const loose: P = { p: b.loose.p.clone().add(v(0, drop, 0)), q: b.loose.q };
-  const built = world(shelfFrame(f), b.local);
-  const p = loose.p.clone().lerp(built.p, u);
-  p.y += lift * (b.id.startsWith("side") ? 0.2 : 0.12); // lift clear of the table and the other boards
-  const qq = loose.q.clone().slerp(built.q, u);
+  // lift clear of the table and the other boards, turn while travelling, set down last
+  const { p, q: qq } = liftMove(loose, inFrame(shelfFrame(f), b.local), a, b.id.startsWith("side") ? 0.2 : 0.12);
   const isShelf = b.id.startsWith("shelf");
   const cut = isShelf && (intro || f >= (b.id === "shelf3" ? E.cutDone : E.same));
   const len = isShelf && !cut ? UNCUT : b.dims[0];
@@ -84,7 +78,7 @@ const Board: React.FC<{ b: (typeof BOARDS)[number]; f: number; k: number }> = ({
     <group position={p} quaternion={qq}>
       <group position={[kept, 0, 0]}>
         <Part geom={isShelf ? box(len, b.dims[1], b.dims[2]) : box(H, T, D)} rotation={isShelf ? undefined : [0, 0, Math.PI / 2]}
-          color={glow ? "#ffe7b8" : "#ffffff"} map={woodTex("#c98a5e", 80 + k, false)}
+          color={lit("#ffffff", glow)} map={woodTex("#c98a5e", 80 + k, false)}
           tag={{ id: `shelf.${b.id}`, solid: true, touch: ["shelf."], restOn: a === 0 && !intro && f > start + 22 ? REST[b.id] : undefined }} />
       </group>
       {b.id.startsWith("side") ? [-1, 1].map((s) => ( // the board ends show their growth rings; sealing darkens them
@@ -105,7 +99,7 @@ const ScrewHeads: React.FC<{ f: number; frame: P }> = ({ f, frame }) => (
   <group position={frame.p} quaternion={frame.q}>
     {SHELF_Y.map((y, k) => [-1, 1].map((s) => [0.3, 0.7].map((zz) => {
       const at = E.fixShelf[k] + 20;
-      const sc = f < E.introEnd ? 1 : pop(f, at, FPS);
+      const sc = f < E.introEnd ? 1 : popIn(f, at, FPS);
       return sc > 0 ? <Part key={`${k}${s}${zz}`} geom={cyl(0.0065, 0.0065, 0.002, 12)} color="steel" position={[s * (W_IN / 2 + T + 0.001), y, D * zz]} rotation={[0, 0, Math.PI / 2]} scale={sc} cast={false} /> : null;
     })))}
   </group>
@@ -122,7 +116,7 @@ const BOOKS: { k: number; x: number; w: number; h: number; c: string }[] = [
 const Contents: React.FC<{ f: number; frame: P }> = ({ f, frame }) => {
   const show = f < E.introEnd || f >= E.fill;
   if (!show) return null;
-  const s = (i: number) => (f < E.introEnd ? 1 : pop(f, E.fill + i * 5, FPS));
+  const s = (i: number) => (f < E.introEnd ? 1 : popIn(f, E.fill + i * 5, FPS)); // books stand side by side: no overshoot
   return (
     <group position={frame.p} quaternion={frame.q}>
       {BOOKS.map((b, i) => (
@@ -166,7 +160,7 @@ export const Bookshelf: React.FC = () => {
       {brackets ? (
         <group position={frame.p} quaternion={frame.q}>
           {[-1, 1].map((s) => (
-            <group key={s} position={[s * 0.2, H + 0.002, 0.002]} scale={f < E.introEnd ? 1 : pop(f, E.fence + (s + 1) * 3, FPS)}>
+            <group key={s} position={[s * 0.2, H + 0.002, 0.002]} scale={f < E.introEnd ? 1 : popIn(f, E.fence + (s + 1) * 3, FPS)}>
               <Bracket />
             </group>
           ))}

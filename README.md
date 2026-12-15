@@ -25,6 +25,10 @@ node tools/doctor.mjs
 For fal (optional): put `FAL_KEY=<your key>` in `~/.toon-studio/.env`. Without it, `tools/plate.mjs` makes a
 free placeholder so the whole flow still runs.
 
+For free models (optional): searching Sketchfab needs nothing. To download from it, make a free Sketchfab
+account and add `SKETCHFAB_TOKEN=<token from sketchfab.com/settings/password>` to the same file. A free
+`POLYPIZZA_KEY` (poly.pizza/settings/api) adds Poly Pizza's low-poly models to the search.
+
 ## Use it
 
 Open this folder in Claude Code (its `CLAUDE.md` points Claude at the skill) and ask: "make a toon-studio video
@@ -38,18 +42,21 @@ By hand, the tools are:
 | New video | `node tools/new.mjs <slug> --set garden\|lake\|workshop\|kitchen\|studio` |
 | Placeholder timings | `node tools/estimate.mjs <slug>` |
 | Static checks | `node checks/check.mjs <slug>` |
+| One look: probe, stills and motion sheets on one bundle | `node tools/look.mjs <slug> [--from s --to s] [--final]` |
 | Look stills | `node tools/stills.mjs <slug> beats` |
 | Glitch probe | `node tools/probe.mjs <slug>` |
+| Motion sheets for the polish gate | `node tools/motion.mjs <slug>` (then `docs/REVIEW.md`) |
 | Voice (local) | `node tools/voice.mjs <slug>` |
 | Sound (synthesized) | `node tools/sound.mjs <slug>` |
-| Preview, render, encode | `node tools/render.mjs <slug> --preview`, `node tools/render.mjs <slug>`, `node tools/encode.mjs <slug> --share` |
+| Preview, render, encode | `node tools/render.mjs <slug> --preview`, `node tools/render.mjs <slug>`, `node tools/encode.mjs <slug>` |
+| Free model (Sketchfab, Poly Pizza) | `node tools/assets.mjs <slug> search "low poly panda"`, then `get <n> <name>` |
 | Model too hard for code (fal) | `node tools/model3d.mjs <slug> <name> "a vintage toaster"` |
 | Painted backdrop (optional) | `node tools/plate.mjs <slug> "a wooden fence, a house wall, green hills"` |
 | Live preview | `npm run studio` |
 
 ## What it costs
 
-A video made only from code costs nothing. A painted backdrop is one fal image call (a few cents); an image-to-3D
+A video made only from code, or with free models, costs nothing. A painted backdrop is one fal image call (a few cents); an image-to-3D
 model is one fal call (under half a dollar). Every fal call is cached and written to `videos/<slug>/cost.csv`.
 The first voice run downloads the Kokoro model (about 326 MB) once.
 
@@ -68,4 +75,5 @@ companies with up to 3 employees; larger companies need a Remotion Company Licen
 - `tools/`: render, voice, sound, probe, stills and setup scripts
 - `checks/`: static checks
 - `docs/LOOK.md`: the look every video must hold
+- `docs/REVIEW.md`: the polish gate, a fresh reviewer against `docs/reference/` (frames from the drone, the bar)
 - `tests/prompts.md`: twenty test topics and what tends to go wrong on each

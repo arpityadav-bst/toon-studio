@@ -1,6 +1,8 @@
+import { Assembly } from "../../src/kit/toon";
 import React from "react";
 import { useCurrentFrame } from "remotion";
 import { pop, ramp, ease } from "../../src/kit/timeline";
+import { bob, drop, hooked, popIn, spinAngle as spinSum } from "../../src/kit/motion";
 import { SpinArrow, Arrow } from "../../src/kit/explain";
 import { Arm, C, FrameBody, Motor, Prop, SPIN_DIR, motorPos } from "./parts";
 import { Battery, Legs, Stack, Wires } from "./electronics";
@@ -15,16 +17,11 @@ const spinDeg = (f: number) => {
   return SLOW + (FAST - SLOW) * Math.min(1, (f - E.slowTo) / 20);
 };
 /** Total prop angle at frame f (radians): the sum of the per-frame speeds, so a speed change never jumps. */
-const spinAngle = (f: number) => {
-  if (f < E.introEnd) return (f * FAST * Math.PI) / 180;
-  let a = 0;
-  for (let k = E.topDown; k < f; k++) a += spinDeg(k);
-  return (a * Math.PI) / 180;
-};
+const spinAngle = (f: number) => (f < E.introEnd ? (f * FAST * Math.PI) / 180 : spinSum(f, spinDeg, E.topDown));
 
 /** Pose of the whole drone: lift, roll (tilt toward -x), sideways drift. */
 const flight = (f: number) => {
-  if (f < E.introEnd) return { y: HOVER + Math.sin(f * 0.11) * 0.005, roll: Math.sin(f * 0.05) * 0.03, x: 0, z: 0 };
+  if (f < E.introEnd) return { y: HOVER + bob(f), roll: Math.sin(f * 0.05) * 0.03, x: 0, z: 0 };
   let y = HOVER * ease(ramp(f, E.takeoff, E.takeoff + 48));
   let roll = 0, x = 0, z = 0;
   if (f < E.without) {
@@ -41,8 +38,8 @@ const flight = (f: number) => {
     x = -0.06 * flip - fall * 0.2;
     z = Math.pow(fall, 0.25) * 0.95; // off the table's long edge, toward the camera, so it never lands on the table
   }
-  const bob = f >= E.takeoff + 48 ? Math.sin((f - E.takeoff) * 0.11) * 0.005 : 0;
-  return { y: y + bob, roll, x, z };
+  const hover = f >= E.takeoff + 48 ? bob(f, 0.005, 0.11, E.takeoff) : 0;
+  return { y: y + hover, roll, x, z };
 };
 
 const glowAt = (f: number) => (k: number) => {
@@ -54,13 +51,12 @@ const glowAt = (f: number) => (k: number) => {
 export const Drone: React.FC = () => {
   const f = useCurrentFrame();
   const intro = f < E.introEnd; // the hook: the finished drone hovers while the first line is spoken
-  const built = (v: number) => (intro ? 1 : v);
+  const built = hooked(f, E.introEnd);
   // The frame falls onto the table and settles with a small bounce that never goes below the table (GL-02).
   const fallT = Math.min(1, Math.max(0, (f - E.frameDrop) / 8));
-  const bounce = f >= E.frameDrop + 8 ? Math.abs(Math.sin(((f - E.frameDrop - 8) / 9) * Math.PI)) * 0.025 * Math.exp(-(f - E.frameDrop - 8) / 7) : 0;
-  const fallY = intro ? 0 : f < E.frameDrop ? 0.6 : (1 - fallT * fallT) * 0.6 + bounce;
-  const drop = intro ? 1 : f < E.frameDrop ? 0 : Math.min(1, pop(f, E.frameDrop, FPS));
-  const arms = built(pop(f, E.arms, FPS));
+  const fallY = intro ? 0 : drop(f, E.frameDrop, { height: 0.6 }) ?? 0.6;
+  const body = built(popIn(f, E.frameDrop, FPS));
+  const arms = built(popIn(f, E.arms, FPS));
   const fl = flight(f);
   const bell = Math.max(0, f - E.spinSlow) * 0.055 * (f < E.pullBack ? 1 : 0) + (f >= E.pullBack ? Math.max(0, E.pullBack - E.spinSlow) * 0.055 : 0);
   const clear = ramp(f, E.clear, E.clear + 10) * (1 - ramp(f, E.pullBack, E.pullBack + 10));
@@ -68,9 +64,10 @@ export const Drone: React.FC = () => {
   const fast = intro ? 1 : ramp(f, E.slowTo, E.slowTo + 20);
   const lowBoost = f >= E.catch + 4 && f < E.level + 10 ? 1 : 0; // the arrows come first, then it levels
   return (
+    <Assembly id="drone">
     <group position={[fl.x, DRONE_Y + fallY + fl.y, fl.z]} rotation={[0, (1 - fallT) * 0.6 * (intro ? 0 : 1), fl.roll]}>
-      {drop > 0 ? (
-        <group scale={drop}>
+      {body > 0 ? (
+        <group scale={body}>
           <FrameBody />
           <Stack gyroGlow={f >= E.gyroLabel && f < E.without ? 1 : 0} dead={f >= E.without && f < E.end} />
           <Battery />
@@ -78,10 +75,10 @@ export const Drone: React.FC = () => {
         </group>
       ) : null}
       {arms > 0 ? <group scale={arms}>{[0, 1, 2, 3].map((i) => <Arm key={i} i={i} />)}</group> : null}
-      {[0, 1, 2, 3].map((i) => (built(pop(f, E.motors[i], FPS)) > 0.9 ? <Wires key={i} i={i} /> : null))}
+      {[0, 1, 2, 3].map((i) => (built(popIn(f, E.motors[i], FPS)) > 0.9 ? <Wires key={i} i={i} /> : null))}
       {[0, 1, 2, 3].map((i) => {
-        const m = built(pop(f, E.motors[i], FPS));
-        const p = built(pop(f, E.props[i], FPS));
+        const m = built(popIn(f, E.motors[i], FPS));
+        const p = built(popIn(f, E.props[i], FPS));
         const dirCcw = (-SPIN_DIR[i]) as 1 | -1; // SPIN_DIR +1 = clockwise from above; the kit counts +1 as counter-clockwise
         const boosted = lowBoost && (i === 1 || i === 2);
         return (
@@ -102,5 +99,6 @@ export const Drone: React.FC = () => {
         );
       })}
     </group>
+    </Assembly>
   );
 };

@@ -15,6 +15,10 @@ export type Music = { mood?: "bright" | "curious" | "calm" | "off"; bpm?: number
 /** Cues for parts popping in, one per frame in the list. */
 export const pops = (frames: number[], gain = 0.7): Cue[] => frames.map((at, k) => ({ at, kind: "pop", gain, pitch: 1 + (k % 4) * 0.08 }));
 
-/** A whoosh on every camera cut in a shot list (keys marked cut: true). */
-export const cutWhooshes = (keys: { at: number; cut?: boolean }[], gain = 0.5): Cue[] =>
-  keys.filter((k) => k.cut).map((k) => ({ at: Math.max(0, k.at - 4), kind: "whoosh", gain }));
+/** A barely-there whoosh on camera cuts (keys marked cut: true), at most one every 4 seconds: felt, not heard.
+ *  Pass gain 0 for none. Never raise it above 0.3: loud cut sounds were the first thing a viewer complained about. */
+export const cutWhooshes = (keys: { at: number; cut?: boolean }[], gain = 0.18, fps = 30): Cue[] => {
+  const out: Cue[] = [];
+  for (const k of keys) if (k.cut && gain > 0 && (!out.length || k.at - out[out.length - 1].at >= fps * 4)) out.push({ at: Math.max(0, k.at - 4), kind: "whoosh", gain: Math.min(gain, 0.3) });
+  return out;
+};

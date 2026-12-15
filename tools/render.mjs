@@ -11,7 +11,7 @@ const [slug] = pos;
 if (!slug) { console.error("usage: node tools/render.mjs <slug> [--preview]"); process.exit(2); }
 const dir = videoDir(slug);
 const cfg = config();
-const serveUrl = await bundleIt();
+const serveUrl = await bundleIt(slug);
 const opts = { serveUrl, chromiumOptions: { gl: cfg.gl }, onBrowserLog: (l) => { if (l.type === "error") console.log("[browser]", l.text); } };
 const composition = await selectComposition({ ...opts, id: slug });
 const preview = Boolean(opt.preview);

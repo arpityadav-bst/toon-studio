@@ -12,6 +12,6 @@
     "white": "#f4efe2", "skin": "#f1c7a0", "shirt": "#3f7fc7", "pants": "#3b4a63", "water": "#5aa9d6", "waterDeep": "#2f6f9e"
   },
   "captions": { "font": "Nunito", "size": 66, "weight": 900, "stroke": 7, "color": "#ffffff", "strokeColor": "#2a1d16", "y": 0.66, "maxWidth": 0.86 },
-  "pacing": { "wpsMin": 2.2, "wpsMax": 3.1, "maxGapSec": 1.8 },
+  "pacing": { "wpsMin": 2.6, "wpsMax": 3.1, "maxGapSec": 1.2 },
   "camera": { "fov": 38, "maxDegPerSec": 30, "lift": 0.07 }
 }

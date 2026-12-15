@@ -1,4 +1,4 @@
-import React from "react";
+import React, { createContext, useContext } from "react";
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { STYLE, col } from "./style";
@@ -48,10 +48,20 @@ export const toon = (color: string, side: THREE.Side = THREE.FrontSide, map?: TH
   return m;
 };
 
-/** Probe tags (checks/probe): solid parts must not pass through each other; rest parts must touch what they rest on. */
-/** spin: degrees turned per frame; blades: how many identical blades or spokes (for the strobe check); blur: the
- *  part is faded into a SpinBlur disc at that speed, so it may spin as fast as it likes. */
-export type Tag = { id?: string; solid?: boolean; restOn?: string; hero?: boolean; spin?: number; blades?: number; blur?: boolean; touch?: string[] };
+/**
+ * Probe tags (tools/probe.mjs). Tag every physical part with a specific id ("cat.paw.l.f2"); a tagged part is solid
+ * unless solid is false (smoke, glow, a part that is drawn passing through on purpose).
+ * - Parts may overlap only where the overlap never moves (a joint built rigidly). A moving overlap is a clip.
+ * - restOn: the id of the surface it stands on; that pair is checked by gap instead.
+ * - touch: EXACT ids of parts this one turns around by design (a wheel and its axle, a hinge pin, a finger's
+ *   knuckle in its palm), inside ONE Assembly. Never a prefix, a whole assembly, or a part of another model (a
+ *   claw listing its case): the probe ignores a touch between two assemblies.
+ * - overlay: a straight arrow, rope or tendon. Its middle 60 % is tested against every solid part (except its exact
+ *   touch ids), and any overlap fails: an arrow or rope goes around parts, never through them.
+ * - spin: degrees turned per frame; blades: how many identical blades or spokes (for the strobe check); blur: the
+ *   part is faded into a SpinBlur disc at that speed, so it may spin as fast as it likes.
+ */
+export type Tag = { id?: string; solid?: boolean; restOn?: string; hero?: boolean; spin?: number; blades?: number; blur?: boolean; touch?: string[]; overlay?: boolean };
 
 type PartProps = {
   geom: THREE.BufferGeometry;
@@ -66,11 +76,22 @@ type PartProps = {
   tag?: Tag;
 };
 
+const Scope = createContext<string | null>(null);
+/**
+ * Wrap a hero (and any object that moves) in an Assembly: every untagged part inside it that casts a shadow gets
+ * an automatic id ("panda.paw" + its shape) and is checked by the probe like a tagged one. Nest them freely.
+ */
+export const Assembly: React.FC<{ id: string; children?: React.ReactNode }> = ({ id, children }) => {
+  const parent = useContext(Scope);
+  return <Scope.Provider value={parent ? `${parent}.${id}` : id}>{children}</Scope.Provider>;
+};
+
 /** One shaded mesh in the house look. */
-export const Part: React.FC<PartProps> = ({ geom, color, position, rotation, scale, cast = true, side, map, opacity, tag }) => (
-  <mesh geometry={geom} material={toon(color, side, map, opacity)} position={position} rotation={rotation} scale={scale}
-    castShadow={cast} receiveShadow userData={tag ? { tag } : undefined} />
-);
+export const Part: React.FC<PartProps> = ({ geom, color, position, rotation, scale, cast = true, side, map, opacity, tag }) => {
+  const scope = useContext(Scope);
+  return <mesh geometry={geom} material={toon(color, side, map, opacity)} position={position} rotation={rotation} scale={scale}
+    castShadow={cast} receiveShadow userData={{ tag, part: true, cast, scope }} />;
+};
 
 /** Small geometry factory with caching, so parts share buffers. */
 const geoCache = new Map<string, THREE.BufferGeometry>();
@@ -78,6 +99,7 @@ export const geo = (key: string, make: () => THREE.BufferGeometry) => {
   let g = geoCache.get(key);
   if (!g) {
     g = make();
+    g.userData.key = key;
     geoCache.set(key, g);
   }
   return g;

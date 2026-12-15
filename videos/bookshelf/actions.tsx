@@ -6,13 +6,13 @@ import { Arrow, Halo, Label } from "../../src/kit/explain";
 import { Person, POSES, blend, walk } from "../../src/kit/character";
 import { TABLE_Y } from "../../src/kit/sets/garden";
 import { pop, ramp, ease } from "../../src/kit/timeline";
+import { fade } from "../../src/kit/motion";
 import { Saw, Drill, Brush, ScrewBox } from "./tools";
 import { D, H, T as TH, LIE, STAND } from "./shelf";
 import { E, FPS, HEAD, STACK_X } from "./story";
 
 /** The tools at work, the labels, the fence panel and the person. Each one shows only around its own words. */
 const between = (f: number, a: number, b: number) => f >= a && f < b;
-const fade = (f: number, a: number, b: number) => (between(f, a, b) ? Math.min(1, (f - a) / 5, (b - f) / 5) : 0);
 const TOP = TABLE_Y + TH;
 const TOP4 = TABLE_Y + 4 * TH; // top of the shelf stack
 
@@ -104,10 +104,11 @@ export const FencePanel: React.FC = () => {
 const Maker: React.FC<{ f: number }> = ({ f }) => {
   if (f < E.fill - 24) return null;
   const t = ramp(f, E.fill - 24, E.fill + 6);
-  const x = 3.1 - t * 1.2;
+  const x = 3.1 - t * 0.95; // stops 0.65 m from the shelf, so the cheer's open arms stay clear of it
   const pose = t < 1 ? walk((f - E.fill + 24) / 32) : blend(POSES.stand, POSES.cheer, ease(ramp(f, E.fill + 18, E.fill + 28)));
   const yaw = t < 1 ? -Math.PI / 2 : -Math.PI / 2 + ease(ramp(f, E.fill + 6, E.fill + 16)) * 1.25;
-  return <Person pose={pose} position={[x, 0.012, -1.2]} yaw={yaw} id="maker" look={{ shirt: "#3f7fc7" }} />;
+  // z: shoulders and swinging arms reach 0.45 m to the side, so it walks 0.55 m off the fence (at z -1.40).
+  return <Person pose={pose} position={[x, 0.012, -0.85]} yaw={yaw} id="maker" look={{ shirt: "#3f7fc7" }} />;
 };
 
 /** The finished shelf's pilot-hole screw, ringed and named: in the hook and again in the payoff. */

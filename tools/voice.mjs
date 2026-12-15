@@ -1,4 +1,4 @@
-// The voice: node tools/voice.mjs <slug> [--voice am_michael] [--speed 1.05] [--dtype fp32|q8] [--gap 0.32]
+// The voice: node tools/voice.mjs <slug> [--voice am_michael] [--speed 1.3] [--dtype fp32|q8] [--gap 0.2]
 // Free and local: Kokoro (Apache-2.0) through HeadTTS (MIT), which returns word timings, so no Whisper pass is
 // needed. Writes videos/<slug>/audio/voice.wav and words.json [{w, s, e, line}] in seconds. English only.
 // First run downloads the model (about 326 MB fp32, 92 MB q8) into the Hugging Face cache, once.
@@ -11,8 +11,8 @@ const { pos, opt } = args();
 const dir = videoDir(pos[0]);
 const script = JSON.parse(fs.readFileSync(path.join(dir, "script.json"), "utf8"));
 const voice = opt.voice ?? script.voice ?? "am_michael";
-const speed = Number(opt.speed ?? script.speed ?? 1.05);
-const gap = Number(opt.gap ?? 0.32);
+const speed = Number(opt.speed ?? script.speed ?? 1.3);
+const gap = Number(opt.gap ?? 0.2);
 const RATE = 24000;
 const PKG = path.join(ROOT, "node_modules", "@met4citizen", "headtts");
 const MODEL = "onnx-community/Kokoro-82M-v1.0-ONNX-timestamped";
@@ -83,7 +83,7 @@ for (const [li, line] of script.lines.entries()) {
     words.push({ w: w.trim(), s: +s.toFixed(3), e: +(s + j.wdurations[i] / 1000).toFixed(3), line: li });
   });
   t += buf.length / 2 / RATE;
-  const pause = gap + (/[.!?]$/.test(line.trim()) ? 0.12 : 0);
+  const pause = gap + (/[.!?]$/.test(line.trim()) ? 0.08 : 0);
   silence(pause);
   t += pause;
   process.stdout.write(`line ${li + 1}/${script.lines.length} `);

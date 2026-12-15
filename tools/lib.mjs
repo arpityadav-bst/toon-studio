@@ -66,11 +66,25 @@ export function sync() {
 }
 
 /** Bundles the Remotion project once (after sync). */
-export async function bundleIt() {
+/**
+ * Bundles for the tools. With a slug, only that video goes in (a generated entry in src/.gen/), so the bundle is
+ * small, fast, and never broken by another video. tools/look.mjs bundles once and hands the result to the tools
+ * it runs through TOON_SERVE_URL, so they skip bundling altogether.
+ */
+export async function bundleIt(slug) {
+  if (slug && process.env.TOON_SERVE_URL && process.env.TOON_SERVE_SLUG === slug) return process.env.TOON_SERVE_URL;
   useTmp();
   sync();
   const { bundle } = await import("@remotion/bundler");
-  return bundle({ entryPoint: path.join(ROOT, "src", "entry.tsx"), publicDir: path.join(ROOT, "public") });
+  let entryPoint = path.join(ROOT, "src", "entry.tsx");
+  if (slug) {
+    const gen = path.join(ROOT, "src", ".gen");
+    fs.mkdirSync(gen, { recursive: true });
+    entryPoint = path.join(gen, `${slug}.tsx`);
+    const body = `// Written by tools/lib.mjs bundleIt: do not edit.\nimport React from "react";\nimport { registerRoot } from "remotion";\nimport { Compositions } from "../Root";\nimport { video } from "../../videos/${slug}/Video";\nregisterRoot(() => <Compositions videos={[video]} />);\n`;
+    if (!fs.existsSync(entryPoint) || fs.readFileSync(entryPoint, "utf8") !== body) fs.writeFileSync(entryPoint, body);
+  }
+  return bundle({ entryPoint, publicDir: path.join(ROOT, "public") });
 }
 
 /** Parses "--key value" and "--flag" arguments after the positional ones. */
@@ -83,4 +97,12 @@ export function args(argv = process.argv.slice(2)) {
     } else pos.push(argv[i]);
   }
   return { pos, opt };
+}
+
+/** --from / --to in seconds as a Remotion frameRange (null when neither is given): look at only what changed. */
+export function rangeOf(opt, comp, align = 1) {
+  if (opt.from === undefined && opt.to === undefined) return null;
+  const a = Math.floor(Number(opt.from ?? 0) * comp.fps / align) * align;
+  const b = Math.min(comp.durationInFrames - 1, Math.ceil(Number(opt.to ?? 1e9) * comp.fps) - 1);
+  return [Math.max(0, a), b];
 }

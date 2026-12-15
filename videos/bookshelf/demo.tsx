@@ -5,6 +5,7 @@ import { Part, box, cyl, geo } from "../../src/kit/toon";
 import { woodTex } from "../../src/kit/paint";
 import { Arrow, Halo, Label } from "../../src/kit/explain";
 import { pop, ramp, ease } from "../../src/kit/timeline";
+import { fade as fadeAt } from "../../src/kit/motion";
 import { Screw } from "./tools";
 import { DEMO, E, FPS } from "./story";
 
@@ -69,7 +70,7 @@ export const Demo: React.FC = () => {
   const s = pop(f, E.why - 2, FPS) * (1 - ramp(f, E.fixSides - 2, E.fixSides + 8));
   if (s < 0.002) return null;
   const push = ease(ramp(f, E.shoves, E.shoves + 10)) * (1 - ramp(f, E.split + 10, E.split + 18));
-  const fade = (a: number, b: number) => (f >= a && f < b ? Math.min(1, (f - a) / 5, (b - f) / 5) : 0);
+  const fade = (a: number, b: number) => fadeAt(f, a, b);
   const A: [number, number, number] = [DEMO[0] - 0.17, DEMO[1], DEMO[2]];
   const B: [number, number, number] = [DEMO[0] + 0.17, DEMO[1], DEMO[2]];
   return (

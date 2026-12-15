@@ -68,7 +68,7 @@ const over = (at: number, target: V3, h: number, o: { cut?: boolean } = {}): Key
   ({ at, pos: [target[0] + h * 0.06, target[1] + h, target[2]], look: target, ...o });
 const TA: V3 = [DEMO[0] - 0.17 + 0.105, TABLE_Y + 0.04, DEMO[2]];
 const TB: V3 = [DEMO[0] + 0.17 + 0.105, TABLE_Y + 0.04, DEMO[2]];
-const FILL: V3 = [1.65, 1.32, -1.25]; // aimed high so the cheering hands sit below the end card
+const FILL: V3 = [1.82, 1.32, -1.2]; // aimed high so the cheering hands sit below the end card
 export const SHOTS: Key[] = [
   shot(0, HOOK, 2.6, 9, 34),
   shot(E.tiny, HEAD, 0.72, 10, -58, { cut: true }),
@@ -107,9 +107,9 @@ export const SHOTS: Key[] = [
   shot(E.stand - 1, END, 0.56, 28, 56),
   shot(E.stand, RISE, 3.6, 16, 36, { cut: true }),
   shot(E.fence + 6, WALL, 2.8, 12, 12),
-  shot(E.fill, FILL, 4.5, 8, 4),
+  shot(E.fill, FILL, 5.6, 8, 4),
   shot(E.end, HEAD, 0.66, 10, -58, { cut: true }),
   shot(E.endWide - 1, HEAD, 0.56, 12, -50),
-  shot(E.endWide, FILL, 4.5, 8, 10, { cut: true }),
-  shot(T.total, FILL, 4.3, 9, 4),
+  shot(E.endWide, FILL, 5.6, 8, 10, { cut: true }),
+  shot(T.total, FILL, 5.3, 9, 4),
 ];

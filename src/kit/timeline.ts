@@ -35,7 +35,8 @@ export function timeline(words: Word[], fps: number, tailSec = 1.2) {
 }
 export type Timeline = ReturnType<typeof timeline>;
 
-/** Pop-in: 0 before start, springs to 1 with the reference's small overshoot (MOT-03). */
+/** Pop-in: 0 before start, springs to 1 with the reference's small overshoot, about 12 % (MOT-03). For a part
+ *  that stands on or beside something, use popIn() or <PopIn> from motion.tsx: no overshoot, grows from its base. */
 export const pop = (frame: number, start: number, fps: number) =>
   frame < start ? 0 : spring({ frame: frame - start, fps, config: { damping: 11, stiffness: 140, mass: 0.7 } });
 

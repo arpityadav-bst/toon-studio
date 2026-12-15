@@ -12,3 +12,10 @@ PLAN.md
 QUESTIONS.md
 research/
 videos/kettle/
+src/.gen/
+# test runs from the generality checks (2026-12-15): not shipped examples
+videos/balloon/
+videos/burj/
+videos/cat/
+videos/panda/
+videos/panda2/

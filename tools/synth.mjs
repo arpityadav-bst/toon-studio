@@ -39,11 +39,12 @@ export function effect(kind, { dur = 0, pitch = 1, to = pitch, seed = 7 } = {}) 
     }
     case "whoosh":
     case "swish": {
-      const sec = dur || (kind === "whoosh" ? 0.55 : 0.32);
+      // a soft air movement under the voice, never a hiss on top of it (Appy 2026-12-15: cuts were far too loud)
+      const sec = dur || (kind === "whoosh" ? 0.45 : 0.3);
       const n = noise(Math.round(sec * SR), seed);
       const shape = (u) => Math.sin(Math.PI * Math.min(1, u)) ** 2;
-      lowpass(n, (t) => 300 + 2600 * shape(t / sec) * pitch);
-      return n.map((v, i) => v * shape(i / n.length) * (kind === "whoosh" ? 1.6 : 1.1));
+      lowpass(n, (t) => 250 + 1100 * shape(t / sec) * pitch);
+      return n.map((v, i) => v * shape(i / n.length) * (kind === "whoosh" ? 0.6 : 0.5));
     }
     case "wind": {
       const sec = dur || 2;

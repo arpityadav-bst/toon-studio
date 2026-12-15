@@ -28,7 +28,8 @@ export const Captions: React.FC<{ words: { text: string; start: number; end: num
         fontFamily: `'${c.font}', 'Baloo 2', sans-serif`, fontSize: size * fit, fontWeight: c.weight, color: c.color,
         WebkitTextStroke: `${c.stroke * k}px ${c.strokeColor}`, paintOrder: "stroke fill", letterSpacing: 0.5 * k,
         transform: `scale(${0.84 + 0.16 * s})`, whiteSpace: "nowrap",
-        textShadow: `0 ${3 * k}px ${10 * k}px rgba(42,29,22,0.55), 0 0 ${3 * k}px rgba(42,29,22,0.6)`,
+        // a soft dark halo behind every word, so white text still reads on a pale belly, sky or cream wall
+        textShadow: `0 ${3 * k}px ${10 * k}px rgba(42,29,22,0.55), 0 0 ${3 * k}px rgba(42,29,22,0.6), 0 0 ${22 * k}px rgba(42,29,22,0.5), 0 0 ${40 * k}px rgba(42,29,22,0.3)`,
       }}>{text}</div>
     </AbsoluteFill>
   );

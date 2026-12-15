@@ -38,14 +38,19 @@ Change the look only there.
 
 ## Motion and camera
 - Low and close: the lens near the stage height, the subject big in frame.
-- Slow continuous drift between shots, under 30 degrees a second. Cut on big jumps (a whoosh plays on each cut).
+- Slow continuous drift between shots, under 30 degrees a second. Cut on big jumps (a barely-there whoosh, at most one every 4 seconds).
 - Top-down for any spin or layout diagram.
-- Parts arrive with a quick spring pop, one at a time, on the word that names them.
-- A new thing to look at about every 1 to 2 seconds; speech about 2.3 to 2.9 words a second.
+- Parts arrive one at a time, on the word that names them, with a quick spring that settles without passing its
+  full size, each grown from where it touches its surface. Rings and arrows may overshoot. Labels fade in over
+  about 5 frames. Things that leave shrink or fade over about 6 frames, never just vanish.
+- The finished hero opens the video, alive: hovering, breathing or turning. The active part is lit warm.
+- No stretch longer than 3 seconds without a cut; a drift inside a beat pushes in a little and orbits a little.
+- Nothing ever passes through anything else, still or moving: hands, paws, props, parts and surfaces.
+- A new thing to look at about every 1 to 2 seconds; speech brisk, about 2.7 to 3.0 words a second, and the whole video 55 to 70 seconds.
 - Spinning parts strobe or seem to run backwards when they turn too far between frames: past about 162 / n
   degrees a frame for n blades (54 for a 3-blade prop, 32 for a 5-blade fan), 60 for anything without blades.
   Slow them for the shot, or fade the blades into a `SpinBlur` disc. The probe checks parts tagged `spin`.
 
 ## Sound
 - A clear friendly narrator (Kokoro, local), a light plucked music bed ducked under the voice, a pop for every
-  part, a whoosh on every cut, a hum for motors, a ding for labels, a sparkle on the end card.
+  part, a soft air whoosh on some cuts (quiet, never on top of the voice), a hum for motors, a ding for labels, a sparkle on the end card.

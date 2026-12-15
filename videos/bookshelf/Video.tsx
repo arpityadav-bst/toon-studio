@@ -6,6 +6,7 @@ import { FlowerBush } from "../../src/kit/sets/props";
 import { Captions } from "../../src/kit/Captions";
 import { EndCard } from "../../src/kit/Overlays";
 import { pops, cutWhooshes, type Cue } from "../../src/kit/sound";
+import { strokes } from "../../src/kit/cues";
 import type { VideoSpec } from "../../src/kit/video";
 import { Bookshelf } from "./shelf";
 import { Demo } from "./demo";
@@ -28,8 +29,8 @@ const Scene: React.FC = () => (
   </World>
 );
 
-const saw: Cue[] = Array.from({ length: 6 }, (_, k) => ({ at: E.cut - 2 + k * 5, kind: "swish", gain: 0.32, pitch: k % 2 ? 1.25 : 1 }));
-const brush: Cue[] = Array.from({ length: 4 }, (_, k) => ({ at: E.ends + k * 8, kind: "swish", gain: 0.22, pitch: 0.8 }));
+const saw = strokes(E.cut - 2, 6, 5, { gain: 0.32, alt: 1.25 });
+const brush = strokes(E.ends, 4, 8, { gain: 0.22, pitch: 0.8 });
 const SOUNDS: Cue[] = [
   ...cutWhooshes(SHOTS),
   ...pops([0, 1, 2, 3, 4, 5].map((k) => E.boardsIn + k * 4)),

@@ -10,7 +10,7 @@ import { SR, effect, music, wav } from "./synth.mjs";
 const { pos } = args();
 const [slug] = pos;
 const dir = videoDir(slug);
-const serveUrl = await bundleIt();
+const serveUrl = await bundleIt(slug);
 const comp = await selectComposition({ serveUrl, id: slug, chromiumOptions: { gl: config().gl } });
 const sec = comp.durationInFrames / comp.fps;
 const { sounds = [], music: m = {} } = comp.props;

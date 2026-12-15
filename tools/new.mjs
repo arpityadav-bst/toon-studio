@@ -25,11 +25,11 @@ const w = (f, s) => fs.writeFileSync(path.join(dir, f), s);
 w("brief.json", JSON.stringify({
   ask: "", subject: "", hero: "the one object the video is about",
   how: "the mechanism in one sentence", reveals: ["first surprising thing", "second", "the payoff"],
-  set, characters: [], length: "60 to 80 seconds",
+  set, characters: [], length: "55 to 70 seconds", angles: [],
 }, null, 2) + "\n");
 w("facts.json", JSON.stringify({ claims: [{ id: "c1", text: "", source: "", checked: "" }] }, null, 2) + "\n");
 w("run.json", JSON.stringify({ stage: "brief", scriptApproved: false, stillsApproved: false }, null, 2) + "\n");
-w("script.json", JSON.stringify({ title: "", voice: "am_michael", speed: 1.05, lines: ["hook line", "next line"] }, null, 2) + "\n");
+w("script.json", JSON.stringify({ title: "", voice: "am_michael", speed: 1.3, lines: ["hook line", "next line"] }, null, 2) + "\n");
 w("story.ts", `import words from "./audio/words.json";
 import { timeline, type Word } from "../../src/kit/timeline";
 import { shot, type Key, type V3 } from "../../src/kit/camera";

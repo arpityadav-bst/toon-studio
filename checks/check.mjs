@@ -3,7 +3,7 @@
 //   em dash      none anywhere in the video's files or the kit
 //   size         code files at most 300 lines
 //   brief        brief.json names the hero and how it works (the mechanism the video explains)
-//   assets       every staticFile("v/<slug>/...") path exists in videos/<slug>/; no asset over 5 MB
+//   assets       every staticFile("v/<slug>/...") path exists in videos/<slug>/; no asset over 5 MB; every model listed in assets/SOURCES.md
 //   script       script.json lines: no symbols the voice reads badly, no line over 200 characters
 //   pacing       words.json: speech rate inside the style range, no silent gap longer than the limit
 import fs from "node:fs";
@@ -42,12 +42,21 @@ if (slug) {
       else if (!fs.existsSync(path.join(dir, m[2]))) fail(`${rel(f)}: missing videos/${slug}/${m[2]}`);
     }
   }
+  const vt = path.join(dir, "Video.tsx");
+  const spec = fs.existsSync(vt) ? fs.readFileSync(vt, "utf8") : "";
+  for (const [k, want] of [["width", 1080], ["height", 1920]]) {
+    const m = spec.match(new RegExp(`\\b${k}\\s*:\\s*(\\d{3,4})\\b`)); // a frame size, not a part's height
+    if (m && Number(m[1]) !== want) fail(`Video.tsx sets ${k} ${m[1]}: every video is portrait 1080x1920`);
+  }
+  let gallery = false;
   const bp = path.join(dir, "brief.json");
   if (!fs.existsSync(bp)) fail(`no videos/${slug}/brief.json (node tools/new.mjs writes one)`);
   else {
     const b = JSON.parse(fs.readFileSync(bp, "utf8"));
-    if (!b.hero || /the one object/.test(b.hero)) fail("brief.json: name the hero");
-    if (!b.how || /the mechanism in one sentence/.test(b.how)) fail("brief.json: say how it works in one sentence (how); a story prompt still needs a mechanism");
+    gallery = b.gallery === true;
+    if (gallery) notes.push("a kit gallery (brief.gallery): script and pacing checks skipped");
+    else if (!b.hero || /the one object/.test(b.hero)) fail("brief.json: name the hero");
+    if (!gallery && (!b.how || /the mechanism in one sentence/.test(b.how))) fail("brief.json: say how it works in one sentence (how); a story prompt still needs a mechanism");
   }
   for (const sub of ["assets", "plates"]) {
     const d = path.join(dir, sub);
@@ -55,9 +64,13 @@ if (slug) {
       const mb = fs.statSync(path.join(d, f)).size / 1e6;
       if (mb > 5) fail(`videos/${slug}/${sub}/${f} is ${mb.toFixed(1)} MB (max 5: simplify it or build it in code)`);
     }
+    if (sub === "assets" && fs.existsSync(d)) {
+      const src = path.join(d, "SOURCES.md"), listed = fs.existsSync(src) ? fs.readFileSync(src, "utf8") : "";
+      for (const f of fs.readdirSync(d).filter((f) => /\.glb$/i.test(f))) if (!listed.includes(f)) fail(`videos/${slug}/assets/${f}: no source and licence in assets/SOURCES.md`);
+    }
   }
   const sp = path.join(dir, "script.json");
-  if (fs.existsSync(sp)) {
+  if (gallery) { /* a kit gallery has no script or voice */ } else if (fs.existsSync(sp)) {
     const script = JSON.parse(fs.readFileSync(sp, "utf8"));
     script.lines.forEach((l, i) => {
       if (l.length > 200) fail(`script line ${i + 1} is ${l.length} characters (max 200; split it)`);
@@ -66,7 +79,7 @@ if (slug) {
     });
   } else fail(`no videos/${slug}/script.json`);
   const wp = path.join(dir, "audio", "words.json");
-  if (fs.existsSync(wp)) {
+  if (gallery) { /* no voice */ } else if (fs.existsSync(wp)) {
     const words = JSON.parse(fs.readFileSync(wp, "utf8"));
     const meta = fs.existsSync(path.join(dir, "audio", "words.meta.json")) ? JSON.parse(fs.readFileSync(path.join(dir, "audio", "words.meta.json"), "utf8")) : {};
     const p = STYLE.pacing;

@@ -125,7 +125,7 @@ export const Prop: React.FC<{ i: number; angle: number; dir: number; blur: numbe
         </group>
       </group>
     ))}
-    {blur > 0 ? (
+    {blur > 0 ? ( // one-sided on purpose: the golden render hides it when the drone tips over (kit SpinBlur is two-sided)
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.004, 0]}>
         <ringGeometry args={[0.012, 0.088, 48]} />
         <meshBasicMaterial color="#ffffff" transparent opacity={0.16 * blur} depthWrite={false} />

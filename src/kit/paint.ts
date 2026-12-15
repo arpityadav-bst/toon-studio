@@ -1,8 +1,10 @@
 import * as THREE from "three";
 
 /**
- * Painted Canvas2D textures (wood grain with nail dots, grass strokes, pavers, clapboard siding).
- * Seeded random, so every render paints exactly the same pixels.
+ * Painted Canvas2D textures (wood grain with nail dots, grass strokes, pavers, clapboard siding, tiles, glass,
+ * concrete). Seeded random, so every render paints exactly the same pixels. A video that needs a new surface
+ * paints it with paintTex() below, never with its own copy of the canvas code; a painter more videos need moves
+ * here.
  */
 const rng = (seed: number) => () => {
   seed = (seed * 16807) % 2147483647;
@@ -34,6 +36,13 @@ const once = (key: string, f: () => THREE.Texture) => {
   }
   return t;
 };
+
+/**
+ * Paint a texture once and cache it by key: w x h pixels, drawn by paint(g, r) where r() is seeded random (0..1).
+ * repeat tiles it across the surface. Keep painted lines a few pixels thick and colours a little muted (LOOK.md).
+ */
+export const paintTex = (key: string, w: number, h: number, paint: (g: CanvasRenderingContext2D, r: () => number) => void, seed = 1, repeat?: [number, number]) =>
+  once(`paint:${key}`, () => make(w, h, paint, seed, repeat));
 
 /** A long plank: warm base, wavy grain streaks, darker edges, nail dots near both ends. The grain runs along the
  *  texture's u, which a box maps to its x axis: build every board with its length along x (box(length, t, w)) and
@@ -151,3 +160,31 @@ export const tileTex = (base = "#f3ead8", grout = "#cdbfa6") =>
         }
     }, 13, [8, 3]),
   );
+
+/**
+ * Glass curtain wall (a tower, a shop front, a greenhouse): a soft silver-blue sweep, faint mullions, and a dark
+ * floor line with a light glint under it for each of `floors` floors. Map it on a part `floors` floors tall so
+ * every floor line has the same spacing on screen. tint: [edge, middle] colours.
+ */
+export const glassTex = (floors = 1, mullions = 8, tint: [string, string] = ["#a9bccb", "#c9d7e1"]) =>
+  paintTex(`glass${floors},${mullions},${tint}`, 256, 64 * Math.max(1, floors), (g) => {
+    const H = 64 * Math.max(1, floors);
+    const grad = g.createLinearGradient(0, 0, 256, 0);
+    grad.addColorStop(0, tint[0]); grad.addColorStop(0.5, tint[1]); grad.addColorStop(1, tint[0]);
+    g.fillStyle = grad;
+    g.fillRect(0, 0, 256, H);
+    for (let x = 0; x < 256; x += 256 / mullions) { g.fillStyle = "rgba(70,90,110,0.18)"; g.fillRect(x, 0, 3, H); }
+    for (let y = 0; y < H; y += 64) {
+      g.fillStyle = "rgba(60,75,95,0.45)"; g.fillRect(0, y, 256, 6);
+      g.fillStyle = "rgba(255,255,255,0.25)"; g.fillRect(0, y + 8, 256, 5);
+    }
+  });
+
+/** Pale concrete or render (a core, a plinth, a kerb, a wall): soft blotches and `joints` thin pour lines. */
+export const concreteTex = (base = "#d9d0c2", joints = 4) =>
+  paintTex(`concrete${base}${joints}`, 256, 256, (g, r) => {
+    g.fillStyle = base;
+    g.fillRect(0, 0, 256, 256);
+    for (let k = 0; k < 60; k++) { g.fillStyle = `rgba(140,125,105,${0.04 + r() * 0.06})`; g.beginPath(); g.arc(r() * 256, r() * 256, 6 + r() * 18, 0, 7); g.fill(); }
+    for (let k = 0; k < joints; k++) { g.fillStyle = "rgba(110,95,80,0.35)"; g.fillRect(0, (k * 256) / joints, 256, 2); }
+  }, 7);
