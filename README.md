@@ -1,4 +1,6 @@
-# toon-studio
+<img src="https://raw.githubusercontent.com/arpityadav-bst/arpityadav-bst/main/art/banner-toon-studio.webp" width="100%" alt="Toon Studio: one sentence in, a toon 3D explainer out" />
+
+**[More of my work](https://appyships.pages.dev)**
 
 A Claude Code skill that turns one sentence ("how does a drone stay level?", "a person goes fishing", "how a
 fan moves air") into a 60 to 90 second vertical explainer Short in an illustrated toon-3D look: cel shading,
